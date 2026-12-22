@@ -1,0 +1,71 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+  background: #070b14;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  color: #e5edf8;
+  background:
+    radial-gradient(ellipse at 68% -12%, rgba(14, 165, 233, 0.12), transparent 38rem),
+    #070b14;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+::selection {
+  color: white;
+  background: rgba(14, 165, 233, 0.45);
+}
+
+.glass {
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  background: linear-gradient(145deg, rgba(17, 27, 44, 0.88), rgba(10, 16, 29, 0.88));
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18);
+  backdrop-filter: blur(14px);
+}
+
+.gradient-text {
+  background: linear-gradient(100deg, #38bdf8, #22d3ee 58%, #fbbf24);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.input-dark {
+  width: 100%;
+  border: 1px solid #263449;
+  border-radius: 0.8rem;
+  background: rgba(5, 10, 19, 0.72);
+  color: #e5edf8;
+  outline: none;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.input-dark:focus {
+  border-color: rgba(14, 165, 233, 0.8);
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.12);
+}
+
+.input-dark::placeholder {
+  color: #64748b;
+}
