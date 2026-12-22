@@ -1,66 +1,55 @@
 # Ainpzr™ AI SaaS Platform
 
-A mobile-first AI creative workspace built with Next.js 15 App Router, React 19, TypeScript, and Tailwind CSS. All generation APIs run on the Edge runtime. The application remains useful without API keys by returning module-specific demo output.
+A mobile-first, static-exportable AI creative workspace built with Next.js 15, React, TypeScript, and Tailwind CSS. All generation runs in the browser: add your own provider keys or use rich demo output without a key. User data is stored locally.
 
 ## Features
 
-- **AI Code Builder:** generate code starters with syntax-colored output and text download.
-- **AI Video Engine:** generate a video script, voiceover, stock-footage keywords, and SRT subtitles.
-- **AI Image & Design:** generate an art-direction prompt and render an image with Pollinations.
-- **AI Copywriter:** create blog, ad, email, SEO, and social copy in English, Hindi, or Hinglish.
-- **Social Media Auto-Poster:** draft YouTube, Facebook, or Instagram posts and save a local queue.
-- **Affiliate Link Manager:** create UTM-tagged links and track clicks within the current browser.
-- **Digital Product Store:** keep a browser-local product catalog with placeholder buy buttons.
-- **Voice & Music Studio:** prepare a voice script, music direction, podcast outline, and optional browser SpeechSynthesis playback.
-
-Posts, affiliate links, click counts, and products use browser localStorage. They are not synced across devices. The social queue does not upload content; automatic publishing requires Meta or YouTube app review and platform credentials. Product checkout buttons are placeholders and must be connected to a payment provider before use.
-
-## Requirements
-
-- Node.js 20 or newer
-- npm
-- Cloudflare account for Pages deployment
+- **Code Builder:** language-aware code generation, lightweight syntax coloring, copy/download, explain-code action, and shared local generation history.
+- **Video Engine:** scripts, scene-by-scene packages, stock-footage keywords, voiceover, and downloadable SRT subtitles.
+- **Image & Design:** art direction presets, aspect ratios, Pollinations image rendering, optional Pexels search, and downloads.
+- **Copywriter:** blog, ad, email, SEO, and social modes; language, tone, and length controls.
+- **Social drafts:** platform-aware content, browser-local queue, and JSON export. Automatic publishing is not provided; it requires Meta/YouTube app review and an approved integration.
+- **Affiliate links:** UTM parameters, local short codes, click tracking, QR links, and local management.
+- **Product catalog:** browser-local prompt/template/e-book listings with optional external checkout URL and JSON export.
+- **Voice & Music:** browser SpeechSynthesis playback controls, music direction, and podcast outlines.
+- Settings modal, connected/demo badge, theme toggle, Ctrl/⌘K command palette, 20-item history, JSON backup/restore, PWA shell, and privacy/terms pages.
 
 ## Local development
 
 ```bash
-npm install
-cp .env.example .env.local
+npm ci
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). All API keys are optional; without `GROQ_API_KEY`, `/api/generate` returns helpful demo content. The image preview uses Pollinations and does not require credentials.
+Open `http://localhost:3000/Ai/`. To develop at the domain root instead, set `NEXT_PUBLIC_BASE_PATH=` before starting/building.
 
-## Environment variables
+## API keys and privacy
 
-| Variable | Required | Purpose |
-| --- | --- | --- |
-| `GROQ_API_KEY` | No | Groq Chat Completions using `llama-3.3-70b-versatile`. |
-| `GEMINI_API_KEY` | No | Reserved for an optional Gemini integration. |
-| `PEXELS_API_KEY` | No | Optional Pexels image search; Pollinations remains the no-key image fallback. |
-| `NEXT_PUBLIC_SUPABASE_URL` | No | Reserved for optional Supabase REST persistence. |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | No | Reserved for optional Supabase REST persistence. |
+Open **Keys** in the top navigation and paste optional Groq, Gemini, and Pexels keys. They are stored in browser `localStorage` with lightweight Base64 obfuscation; this is **not encryption**. Avoid saving keys on shared devices. When used, text requests are sent directly from your browser to Groq or Gemini, image searches go to Pexels, and image rendering uses Pollinations. A key is never embedded in the static build or included in backup exports.
 
-Set server keys as Cloudflare Pages secrets rather than exposing them in client-side code. Do not commit `.env.local`.
+Without a text key, every generation module returns a useful local demo result. A configured provider's error is shown instead of silently switching to demo output. Images can be rendered with Pollinations without a key.
 
-## Cloudflare Pages
+## Build and deploy to GitHub Pages
 
-The project uses the Next-on-Pages adapter. Configure the Pages build command as:
+Static export is enabled by default with `/Ai` as the base path and trailing-slash routes for GitHub Pages:
 
 ```bash
-npm run pages:build
+npm ci
+npm run build
 ```
 
-Use `.vercel/output/static` as the build output directory and set the compatibility date to a recent date with the `nodejs_compat` compatibility flag enabled if prompted by the adapter. Add optional API keys in the Pages project environment settings. To preview locally with Wrangler:
+The complete static site is written to `out/`. Configure GitHub Pages to use GitHub Actions; the included `.github/workflows/deploy.yml` builds and deploys the `main` branch. Change `NEXT_PUBLIC_BASE_PATH` to match a different project-site path, or set it to an empty value for a custom domain hosted at `/`.
 
-```bash
-npm run preview
-```
+The static build does not use `/api` routes. The existing `app/api` handlers are optional server-side adapters for a later Cloudflare/Node deployment; they are not required by the client-first site. For Cloudflare Pages, deploy `out/` as static assets. If you later enable server functions, configure your provider keys as server secrets and select the functions adapter appropriate to that deployment.
 
-To deploy from an authenticated Cloudflare CLI:
+For a different deployment path, set `NEXT_PUBLIC_BASE_PATH` before building. The PWA manifest uses paths relative to its own location, and the service worker derives its scope from its deployed path. For a custom domain at `/`, set `NEXT_PUBLIC_BASE_PATH=` (empty).
 
-```bash
-npm run deploy
-```
+## Scripts
 
-All API route handlers export `runtime = "edge"` and use `fetch`/Web APIs only.
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Local Next.js development server |
+| `npm run build` | Type-check and create the static export in `out/` |
+| `npm run lint` | Strict TypeScript check |
+| `npm run preview` | Preview the exported site with `serve` |
+| `npm run deploy` | Upload `out/` to Cloudflare Pages using Wrangler |

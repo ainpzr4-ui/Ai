@@ -1,10 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Clipboard, Download, LoaderCircle, Sparkles } from "lucide-react";
+import { Check, Clipboard, Download, LoaderCircle, Sparkles, WandSparkles } from "lucide-react";
 import CodeView from "@/components/CodeView";
 import type { GenerateOptions, ModuleId } from "@/lib/prompt";
 import type { ReactNode } from "react";
+import { downloadFile, copyText } from "@/lib/utils";
+import { generateContent } from "@/lib/api";
+import { notify } from "@/components/Toast";
 
 type Props = {
   module: ModuleId;
@@ -24,9 +27,10 @@ type Props = {
 };
 
 const optionFields: Partial<Record<ModuleId, { key: keyof GenerateOptions; label: string; values: string[] }[]>> = {
-  code: [{ key: "language", label: "Language / stack", values: ["TypeScript", "JavaScript", "Python", "HTML & CSS", "React", "Next.js"] }],
+  code: [{ key: "language", label: "Language / stack", values: ["JavaScript", "TypeScript", "Python", "HTML", "React", "Next.js"] }],
   video: [{ key: "language", label: "Language", values: ["English", "Hindi", "Hinglish"] }, { key: "tone", label: "Video style", values: ["Cinematic", "Educational", "Energetic", "Documentary"] }],
-  copy: [{ key: "language", label: "Language", values: ["English", "Hindi", "Hinglish"] }, { key: "tone", label: "Tone", values: ["Friendly", "Professional", "Persuasive", "Playful"] }],
+  copy: [{ key: "mode", label: "Writing mode", values: ["Blog", "Ad", "Email", "SEO Article", "Social Caption"] }, { key: "language", label: "Language", values: ["English", "Hindi", "Hinglish"] }, { key: "tone", label: "Tone", values: ["Professional", "Casual", "Funny", "Persuasive"] }, { key: "wordCount", label: "Approximate length", values: ["100", "250", "500", "1000"] }],
+  image: [{ key: "style", label: "Style preset", values: ["Logo", "Thumbnail", "Mockup", "Social Post"] }, { key: "aspectRatio", label: "Aspect ratio", values: ["1:1", "16:9", "9:16", "4:5"] }],
   social: [{ key: "platform", label: "Platform", values: ["YouTube", "Facebook", "Instagram"] }, { key: "tone", label: "Tone", values: ["Friendly", "Professional", "Playful", "Inspirational"] }],
   affiliate: [{ key: "tone", label: "Campaign tone", values: ["Helpful", "Trustworthy", "Persuasive"] }],
   store: [{ key: "language", label: "Language", values: ["English", "Hindi", "Hinglish"] }],
@@ -35,24 +39,50 @@ const optionFields: Partial<Record<ModuleId, { key: keyof GenerateOptions; label
 
 export default function ToolLayout(props: Props) {
   const [copied, setCopied] = useState(false);
+  const [explanation, setExplanation] = useState("");
+  const [explaining, setExplaining] = useState(false);
   const fields = optionFields[props.module] ?? [];
   async function copyOutput() {
     try {
-      await navigator.clipboard.writeText(props.output);
+      await copyText(props.output);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1500);
-    } catch {
-      window.alert("Clipboard access is unavailable in this browser.");
+      notify("Copied to clipboard.");
+    } catch (reason) {
+      notify(reason instanceof Error ? reason.message : "Clipboard access is unavailable.", "error");
     }
   }
   function downloadOutput() {
-    const file = new Blob([props.output], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(file);
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = `${props.module}-output.txt`;
-    anchor.click();
-    URL.revokeObjectURL(url);
+    const extension = props.module === "code"
+      ? props.options.language === "Python" ? "py" : props.options.language === "JavaScript" ? "js" : "txt"
+      : "txt";
+    downloadFile(`${props.module}-output.${extension}`, props.output);
+  }
+  async function explainCode() {
+    setExplaining(true);
+    try {
+      const result = await generateContent("copy", `Explain the following ${props.options.language ?? "code"} code clearly for a learner:\n\n${props.output}`, { language: "English", tone: "clear and practical" });
+      setExplanation(result.result);
+    } catch (reason) {
+      notify(reason instanceof Error ? reason.message : "Could not explain this code.", "error");
+    } finally {
+      setExplaining(false);
+    }
+  }
+  async function downloadImage() {
+    if (!props.imageUrl) return;
+    try {
+      const response = await fetch(props.imageUrl);
+      if (!response.ok) throw new Error(`Image download failed (${response.status}).`);
+      const blobUrl = URL.createObjectURL(await response.blob());
+      const link = document.createElement("a");
+      link.href = blobUrl;
+      link.download = `${props.module}-image.png`;
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+    } catch (reason) {
+      notify(reason instanceof Error ? `${reason.message} Use “Open image” to save it from the provider.` : "Image download failed.", "error");
+    }
   }
   return (
     <div className="mx-auto max-w-5xl">
@@ -88,6 +118,13 @@ export default function ToolLayout(props: Props) {
             ))}
           </div>
         )}
+        {props.module !== "image" && props.module !== "affiliate" && props.module !== "store" && (
+          <label className="mt-3 block text-xs font-medium text-slate-400 sm:max-w-[calc(50%-0.375rem)]">AI provider
+            <select className="input-dark mt-2 h-11 px-3 text-sm" value={props.options.provider ?? "Auto"} onChange={(event) => props.setOptions({ ...props.options, provider: event.target.value })}>
+              {["Auto", "Groq", "Gemini"].map((item) => <option key={item}>{item}</option>)}
+            </select>
+          </label>
+        )}
         {props.children}
         <div className="mt-5 flex flex-wrap items-center gap-3">
           <button type="button" onClick={props.onGenerate} disabled={props.loading || !props.prompt.trim()} className="inline-flex h-11 items-center gap-2 rounded-xl bg-gradient-to-r from-sky-500 via-cyan-500 to-cyan-400 px-5 text-sm font-semibold text-slate-950 shadow-lg shadow-sky-950/30 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50">
@@ -106,16 +143,20 @@ export default function ToolLayout(props: Props) {
               {props.demo && <span className="rounded-full border border-amber-300/20 bg-amber-300/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-amber-200">Demo output</span>}
             </div>
             <div className="flex gap-2">
-              <button type="button" onClick={copyOutput} className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-300 hover:bg-white/5">{copied ? <Check size={14} /> : <Clipboard size={14} />}{copied ? "Copied" : "Copy"}</button>
+              <button type="button" onClick={copyOutput} className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-300 hover:bg-white/5">{copied ? <Check size={14} /> : <Clipboard size={14} />}{copied ? "Copied" : props.module === "video" ? "Copy full package" : "Copy"}</button>
               <button type="button" onClick={downloadOutput} className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-300 hover:bg-white/5"><Download size={14} />Download</button>
+              {props.module === "video" && <button type="button" onClick={() => { const srt = props.output.match(/SUBTITLES[^\n]*\n([\s\S]*)/i)?.[1] ?? props.output; downloadFile("subtitles.srt", srt); }} className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-300 hover:bg-white/5"><Download size={14} />SRT</button>}
+              {props.module === "code" && <button type="button" disabled={explaining} onClick={() => void explainCode()} className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-300/20 px-3 py-2 text-xs text-cyan-100 disabled:opacity-50"><WandSparkles size={14} />{explaining ? "Explaining…" : "Explain code"}</button>}
             </div>
           </div>
           {props.module === "code" ? <CodeView code={props.output} /> : <pre className="max-h-[34rem] overflow-auto whitespace-pre-wrap break-words p-5 text-sm leading-7 text-slate-200">{props.output}</pre>}
+          {explanation && <div className="border-t border-white/[0.07] bg-cyan-300/[0.025] p-5"><h3 className="mb-2 text-sm font-semibold text-cyan-200">Code explanation</h3><p className="whitespace-pre-wrap text-sm leading-6 text-slate-300">{explanation}</p></div>}
           {props.imageUrl && (
             <div className="border-t border-white/[0.07] p-4 sm:p-5">
               <p className="mb-3 text-xs font-medium uppercase tracking-wider text-slate-500">Generated image preview</p>
               {/* Pollinations hosts the generated image; loading and generation remain client-side. */}
               <img src={props.imageUrl} alt={props.prompt} className="max-h-[34rem] w-full rounded-xl bg-black/30 object-contain" />
+              <button type="button" onClick={() => void downloadImage()} className="mt-3 mr-4 inline-flex text-sm text-cyan-300 hover:text-cyan-200">Download image</button>
               <a href={props.imageUrl} target="_blank" rel="noreferrer" className="mt-3 inline-flex text-sm text-cyan-300 hover:text-cyan-200">Open image in new tab</a>
             </div>
           )}

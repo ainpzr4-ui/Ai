@@ -19,7 +19,7 @@ export default function HomePage() {
   return (
     <div className="mx-auto max-w-6xl">
       <section className="relative overflow-hidden rounded-3xl border border-white/[0.08] bg-gradient-to-br from-sky-500/[0.13] via-[#0d1524] to-amber-400/[0.07] p-6 sm:p-10">
-        <div className="absolute -right-20 -top-32 h-80 w-80 rounded-full bg-sky-400/10 blur-3xl" />
+        <div className="hero-orb absolute -right-20 -top-32 h-80 w-80 rounded-full bg-gradient-to-br from-sky-400/20 via-cyan-400/10 to-amber-300/10 blur-3xl" />
         <div className="relative max-w-3xl">
           <div className="inline-flex items-center gap-2 rounded-full border border-cyan-300/15 bg-cyan-300/[0.06] px-3 py-1.5 text-xs font-medium text-cyan-200"><Blocks size={14} /> Your all-in-one creative workspace</div>
           <h1 className="mt-5 text-4xl font-semibold leading-tight tracking-tight text-white sm:text-6xl">Make your next idea <span className="gradient-text">happen.</span></h1>
@@ -29,6 +29,7 @@ export default function HomePage() {
         <div className="relative mt-8 flex flex-wrap gap-2 text-xs text-slate-400 sm:absolute sm:bottom-8 sm:right-8 sm:mt-0">
           <span className="rounded-full border border-white/10 bg-black/10 px-3 py-1.5">8 creative tools</span>
           <span className="rounded-full border border-white/10 bg-black/10 px-3 py-1.5">Local-first workspace</span>
+          <span className="rounded-full border border-white/10 bg-black/10 px-3 py-1.5">Bring your own keys</span>
         </div>
       </section>
       <div className="mb-4 mt-10 flex items-end justify-between gap-4">
@@ -45,6 +46,9 @@ export default function HomePage() {
           </article>
         ))}
       </div>
+      <section className="mt-8 grid gap-3 sm:grid-cols-3">
+        {[["8", "creative modules"], ["20", "recent generations saved"], ["100%", "browser-first workspace"]].map(([value, label]) => <div key={label} className="glass rounded-xl px-4 py-4"><p className="gradient-text text-2xl font-semibold">{value}</p><p className="mt-1 text-xs text-slate-500">{label}</p></div>)}
+      </section>
     </div>
   );
 }

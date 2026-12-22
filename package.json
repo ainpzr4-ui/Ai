@@ -5,10 +5,10 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "pages:build": "npx @cloudflare/next-on-pages@1",
-    "preview": "npm run pages:build && wrangler pages dev .vercel/output/static",
-    "deploy": "npm run pages:build && wrangler pages deploy .vercel/output/static",
-    "lint": "next lint"
+    "pages:build": "npm run build",
+    "preview": "npx serve out",
+    "deploy": "wrangler pages deploy out",
+    "lint": "tsc --noEmit"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",

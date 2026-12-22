@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  AudioLines, Blocks, Film, Image, Link2, PenLine, Share2, ShoppingBag, Sparkles, Terminal,
+  AudioLines, Blocks, Film, Image, Link2, PenLine, Share2, Settings, ShoppingBag, Sparkles, Terminal,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -17,6 +17,7 @@ const navigation: { name: string; href: string; icon: LucideIcon }[] = [
   { name: "Affiliate Links", href: "/modules/affiliate", icon: Link2 },
   { name: "Product Store", href: "/modules/store", icon: ShoppingBag },
   { name: "Voice & Music", href: "/modules/voice", icon: AudioLines },
+  { name: "Settings", href: "/settings", icon: Settings },
 ];
 
 export default function Sidebar({ mobile = false, onNavigate }: { mobile?: boolean; onNavigate?: () => void }) {

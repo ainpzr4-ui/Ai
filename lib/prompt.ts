@@ -4,18 +4,29 @@ export type GenerateOptions = {
   language?: string;
   tone?: string;
   platform?: string;
+  mode?: string;
+  wordCount?: string;
+  aspectRatio?: string;
+  style?: string;
+  provider?: string;
+  rate?: string;
+  pitch?: string;
 };
 
 export const modulePrompts: Record<ModuleId, string> = {
-  code: "You are an expert software engineer. Create complete, readable code for the requested project. State assumptions briefly and use fenced code blocks with filenames where useful.",
-  video: "You are a video producer. Create a practical video package with a polished script, voiceover text, stock-footage search keywords, and timestamped SRT subtitles.",
-  image: "You are a visual art director. Turn the request into a vivid, specific image-generation prompt with composition, lighting, palette, and style. Return the prompt only.",
-  copy: "You are an expert multilingual copywriter. Write compelling, audience-aware copy in the requested language and tone.",
-  social: "You are a social media strategist. Create a platform-appropriate post with caption, a concise call to action, and relevant hashtags.",
+  code: "You are an expert software engineer. Create runnable, readable code for the requested project. Include a short explanation after the code when helpful.",
+  video: "You are a video producer. Return a complete package with a scene-by-scene table (time, visual, narration), voiceover, Pexels-ready search keywords, and timestamped SRT subtitles.",
+  image: "You are a visual art director. Return a detailed image-generation prompt with composition, lighting, palette, and style. Keep it suitable for image-generation models.",
+  copy: "You are an expert multilingual copywriter. Write audience-aware copy in the requested language, mode, tone, and approximate word count.",
+  social: "You are a social media strategist. Return an optimized title, caption, description, call to action, and relevant hashtags for the selected platform.",
   affiliate: "You are an affiliate marketing assistant. Provide a clear campaign description and practical UTM tracking guidance for the supplied destination.",
   store: "You are a digital product strategist. Describe a useful digital product and provide a clear, buyer-friendly product listing.",
   voice: "You are a voice and podcast producer. Create natural spoken text, a background music direction, and a concise podcast outline.",
 };
+
+export function getSystemPrompt(module: ModuleId, options: GenerateOptions): string {
+  return `${modulePrompts[module]}\nLanguage: ${options.language ?? "English"}. Tone: ${options.tone ?? "clear and helpful"}. Platform: ${options.platform ?? "not specified"}. Mode: ${options.mode ?? "general"}. Target length: ${options.wordCount ?? "standard"}.`;
+}
 
 export const moduleNames: Record<ModuleId, string> = {
   code: "AI Code Builder",
