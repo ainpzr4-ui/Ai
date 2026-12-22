@@ -23,7 +23,7 @@ function demoResult(module: ModuleId, prompt: string, options: GenerateOptions) 
     case "copy":
       return `Introducing ${request} — made for the moments that matter. Discover a thoughtful new way to get more from every day.\n\n${options.tone ? `Tone: ${options.tone}. ` : ""}${options.language ? `Language: ${options.language}.` : ""}\n\nReady to get started? Take the next step today.`;
     case "social":
-      return `A fresh take on ${request} ✨\n\nSmall ideas can make a big difference. Here's to discovering what's possible and sharing the journey with you.\n\n#${request.split(/\s+/)[0].replace(/[^\p{L}\p{N}]/gu, "") || "Inspiration"} #CreateAndShare #Ainpzr\n\nPlatform: ${options.platform || "social media"}`;
+      return `A fresh take on ${request} ✨\n\nSmall ideas can make a big difference. Here's to discovering what's possible and sharing the journey with you.\n\n      #${request.split(/\s+/)[0].replace(/[^a-zA-Z0-9]/g, "") || "Inspiration"} #CreateAndShare #Ainpzr\n\nPlatform: ${options.platform || "social media"}`;
     case "affiliate":
       return `Campaign brief for: ${request}\n\nLead with a genuine benefit, explain who this is for, and include a clear disclosure that your link may earn a commission. Add UTM tags to measure the source, medium, and campaign.`;
     case "store":

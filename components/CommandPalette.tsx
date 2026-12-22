@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Search, X } from "lucide-react";
+import { getHistory } from "@/lib/store";
 
 const destinations = [
   { title: "Dashboard", href: "/" },
@@ -19,6 +20,8 @@ const destinations = [
 
 export default function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [query, setQuery] = useState("");
+  const [history, setHistory] = useState(getHistory);
+  useEffect(() => { if (open) setHistory(getHistory()); }, [open]);
   const filtered = useMemo(() => destinations.filter((item) => item.title.toLowerCase().includes(query.toLowerCase())), [query]);
   useEffect(() => { if (open) setQuery(""); }, [open]);
   if (!open) return null;

@@ -22,9 +22,31 @@ const navigation: { name: string; href: string; icon: LucideIcon }[] = [
 
 export default function Sidebar({ mobile = false, onNavigate }: { mobile?: boolean; onNavigate?: () => void }) {
   const pathname = usePathname();
+  if (!mobile) return (
+    <>
+    <aside className="hidden w-60 shrink-0 border-r border-[var(--border)] px-3 py-6 lg:block">
+      <nav aria-label="Main navigation" className="sticky top-20 space-y-1">
+        {navigation.map(({ name, href, icon: Icon }) => {
+          const active = pathname === href;
+          return (
+            <Link key={href} href={href} onClick={onNavigate} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition ${active ? "border border-violet-400/15 bg-violet-400/10 font-medium text-violet-300" : "text-muted hover:bg-white/[0.04] hover:text-text"}`}>
+              <Icon size={17} /><span>{name}</span>{href === "/" && <Sparkles className="ml-auto text-amber-300" size={14} />}
+            </Link>
+          );
+        })}
+      </nav>
+    </aside>
+    <nav aria-label="Mobile bottom navigation" className="fixed bottom-0 inset-x-0 z-40 grid grid-cols-5 border-t border-[var(--border)] bg-[var(--surface)]/95 px-1 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
+      {navigation.slice(1, 6).map(({ name, href, icon: Icon }) => (
+        <Link key={href} href={href} className={`flex min-h-14 flex-col items-center justify-center gap-1 text-[10px] ${pathname === href ? "text-violet-300" : "text-muted"}`}><Icon size={18}/><span className="max-w-full truncate">{name.split(" ")[0]}</span></Link>
+      ))}
+    </nav>
+    </>
+  );
   return (
-    <aside className={`${mobile ? "fixed inset-x-0 top-16 z-20 border-b border-white/10 bg-[#090f1b] px-4 pb-4 shadow-2xl lg:hidden" : "hidden w-64 shrink-0 border-r border-white/5 px-4 py-6 lg:block"}`}>
-      <nav aria-label="Main navigation" className="space-y-1">
+    <>
+      <aside className="fixed inset-x-0 top-16 z-40 border-b border-[var(--border)] bg-[var(--surface)] px-4 pb-4 shadow-2xl lg:hidden">
+      <nav aria-label="Mobile navigation" className="space-y-1">
         {navigation.map(({ name, href, icon: Icon }) => {
           const active = pathname === href;
           return (
@@ -32,7 +54,7 @@ export default function Sidebar({ mobile = false, onNavigate }: { mobile?: boole
               key={href}
               href={href}
               onClick={onNavigate}
-              className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition ${active ? "border border-sky-400/15 bg-sky-400/10 font-medium text-sky-200" : "text-slate-400 hover:bg-white/[0.04] hover:text-slate-100"}`}
+              className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition ${active ? "border border-violet-400/15 bg-violet-400/10 font-medium text-violet-300" : "text-muted hover:bg-white/[0.04] hover:text-text"}`}
             >
               <Icon size={17} />
               <span>{name}</span>
@@ -41,13 +63,12 @@ export default function Sidebar({ mobile = false, onNavigate }: { mobile?: boole
           );
         })}
       </nav>
-      <div className="mt-8 rounded-2xl border border-white/[0.07] bg-white/[0.025] p-4">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Build something</p>
-        <p className="mt-2 text-sm leading-6 text-slate-300">Turn a fresh idea into content, code, and creative assets.</p>
-        <Link href="/modules/code" onClick={onNavigate} className="mt-3 inline-flex text-sm font-medium text-cyan-300 hover:text-cyan-200">
-          Start creating <span aria-hidden="true" className="ml-1">→</span>
-        </Link>
-      </div>
-    </aside>
+      </aside>
+      <nav aria-label="Mobile bottom navigation" className="fixed bottom-0 inset-x-0 z-40 grid grid-cols-5 border-t border-[var(--border)] bg-[var(--surface)]/95 px-1 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
+        {navigation.slice(1, 6).map(({ name, href, icon: Icon }) => (
+          <Link key={href} href={href} onClick={onNavigate} className={`flex min-h-14 flex-col items-center justify-center gap-1 text-[10px] ${pathname === href ? "text-violet-300" : "text-muted"}`}><Icon size={18}/><span className="max-w-full truncate">{name.split(" ")[0]}</span></Link>
+        ))}
+      </nav>
+    </>
   );
 }

@@ -1,4 +1,4 @@
-const CACHE = "ainpzr-shell-v1";
+const CACHE = "ainpzr-shell-v2";
 const ROOT = new URL("./", self.location.href).pathname;
 const SHELL = [ROOT, `${ROOT}manifest.json`, `${ROOT}icons/icon.svg`];
 self.addEventListener("install", (event) => {
@@ -10,14 +10,17 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
-  event.respondWith(caches.match(request).then((cached) => cached || fetch(request).then((response) => {
+  event.respondWith(caches.match(request).then((cached) => {
+    const network = fetch(request).then((response) => {
     if (response.ok && new URL(request.url).pathname.startsWith(ROOT)) {
       const copy = response.clone();
       void caches.open(CACHE).then((cache) => cache.put(request, copy));
     }
     return response;
-  }).catch((error) => {
+    }).catch((error) => {
     if (request.mode === "navigate") return caches.match(ROOT);
     throw error;
-  })));
+    });
+    return cached ? (void network, cached) : network;
+  }));
 });

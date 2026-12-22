@@ -1,6 +1,6 @@
 # Ainpzr™ AI SaaS Platform
 
-A mobile-first, static-exportable AI creative workspace built with Next.js 15, React, TypeScript, and Tailwind CSS. All generation runs in the browser: add your own provider keys or use rich demo output without a key. User data is stored locally.
+A mobile-first, static-exportable AI creative workspace built with Next.js 15, React, TypeScript, and Tailwind CSS. Generation runs in the browser with Groq SSE streaming, Gemini fallback, or rich demo output. User data stays local.
 
 ## Features
 
@@ -13,6 +13,8 @@ A mobile-first, static-exportable AI creative workspace built with Next.js 15, R
 - **Product catalog:** browser-local prompt/template/e-book listings with optional external checkout URL and JSON export.
 - **Voice & Music:** browser SpeechSynthesis playback controls, music direction, and podcast outlines.
 - Settings modal, connected/demo badge, theme toggle, Ctrl/⌘K command palette, 20-item history, JSON backup/restore, PWA shell, and privacy/terms pages.
+- **Aurora design system:** animated CSS mesh, noise overlay, glass surfaces, aurora gradients, and Dark/Light/System themes.
+- **Streaming engine:** Groq SSE chunks, AbortController stop, retry/backoff, Gemini fallback, token count, copy/download/regenerate actions.
 
 ## Local development
 

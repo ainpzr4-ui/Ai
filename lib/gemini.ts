@@ -20,3 +20,23 @@ export async function geminiCompletion(system: string, prompt: string): Promise<
   if (!result) throw new Error("Gemini returned an empty response.");
   return result;
 }
+
+export async function* geminiStream(system: string, prompt: string, signal?: AbortSignal): AsyncGenerator<string> {
+  const key = getKey("gemini");
+  if (!key) throw new Error("Gemini API key is not configured.");
+  const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: system }] },
+      contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: { temperature: 0.7 },
+    }),
+    signal,
+  });
+  if (!response.ok) throw new Error(`Gemini request failed (${response.status}).`);
+  const data = await response.json() as { candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }> };
+  const text = data.candidates?.[0]?.content?.parts?.map((part) => part.text ?? "").join("") ?? "";
+  if (!text) throw new Error("Gemini returned an empty response.");
+  for (let index = 0; index < text.length; index += 18) yield text.slice(index, index + 18);
+}

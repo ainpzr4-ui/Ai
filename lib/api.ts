@@ -21,7 +21,7 @@ function demoResult(module: ModuleId, rawPrompt: string, options: GenerateOption
     case "copy":
       return `${subject}: A clearer way to move forward\n\nDiscover a thoughtful approach to ${subject}. Designed to make the next step easier, more focused, and genuinely useful. Start with what matters most, build momentum with practical choices, and make progress you can see.\n\n${options.tone ?? "Professional"} tone · ${options.language ?? "English"} · ${options.mode ?? "Blog"} · Approximately ${options.wordCount ?? "250"} words`;
     case "social":
-      return `TITLE\n${subject} — the simple guide\n\nCAPTION\nA fresh perspective on ${subject} ✨ Save this for later and share it with someone who would find it useful.\n\nDESCRIPTION\nA practical, approachable look at ${subject}, with ideas you can put to work today.\n\n#${subject.split(/\s+/)[0].replace(/[^\p{L}\p{N}]/gu, "") || "Ideas"} #CreatorTips #Ainpzr`;
+      return `TITLE\n${subject} — the simple guide\n\nCAPTION\nA fresh perspective on ${subject} ✨ Save this for later and share it with someone who would find it useful.\n\nDESCRIPTION\nA practical, approachable look at ${subject}, with ideas you can put to work today.\n\n      #${subject.split(/\s+/)[0].replace(/[^a-zA-Z0-9]/g, "") || "Ideas"} #CreatorTips #Ainpzr`;
     case "affiliate":
       return `Campaign brief for: ${subject}\n\nLead with a genuine benefit, explain who this is for, and include a clear affiliate disclosure. Use a tagged destination URL to measure your source, medium, and campaign.`;
     case "store":

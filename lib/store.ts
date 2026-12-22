@@ -117,16 +117,33 @@ export function removeQueuedPost(id: string) {
   return posts;
 }
 
-export function getTheme(): "dark" | "light" {
+export type Theme = "dark" | "light" | "system";
+export function getTheme(): Theme {
   if (typeof window === "undefined") return "dark";
-  return window.localStorage.getItem(keys.theme) === "light" ? "light" : "dark";
+  const theme = window.localStorage.getItem(keys.theme);
+  return theme === "light" || theme === "dark" || theme === "system" ? theme : "system";
 }
 
-export function saveTheme(theme: "dark" | "light"): void {
+export function resolveTheme(theme: Theme): "dark" | "light" {
+  if (theme === "system") return window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  return theme;
+}
+
+export function saveTheme(theme: Theme): void {
   if (typeof window !== "undefined") {
     window.localStorage.setItem(keys.theme, theme);
-    document.documentElement.dataset.theme = theme;
+    document.documentElement.dataset.theme = resolveTheme(theme);
+    document.documentElement.style.colorScheme = resolveTheme(theme);
   }
+}
+
+export function resetWorkspace(): void {
+  if (typeof window === "undefined") return;
+  const theme = window.localStorage.getItem(keys.theme);
+  const firstUse = window.localStorage.getItem(keys.firstUse);
+  window.localStorage.clear();
+  if (theme) window.localStorage.setItem(keys.theme, theme);
+  if (firstUse) window.localStorage.setItem(keys.firstUse, firstUse);
 }
 
 export function getFirstUseDate(): string {

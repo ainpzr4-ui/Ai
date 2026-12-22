@@ -13,6 +13,8 @@ import {
 import { moduleNames, type GenerateOptions, type ModuleId } from "@/lib/prompt";
 import { base62, downloadFile } from "@/lib/utils";
 import { notify } from "@/components/Toast";
+import { useStream } from "@/hooks/useStream";
+import { getKeys } from "@/lib/keys";
 
 type Props = { module: ModuleId; description: string };
 
@@ -21,6 +23,7 @@ function makeId() {
 }
 
 export default function ModuleWorkbench({ module, description }: Props) {
+  const stream = useStream();
   const [prompt, setPrompt] = useState("");
   const [options, setOptions] = useState<GenerateOptions>({});
   const [output, setOutput] = useState("");
@@ -57,6 +60,10 @@ export default function ModuleWorkbench({ module, description }: Props) {
   }, []);
 
   useEffect(() => {
+    if (stream.tokens) setOutput(stream.tokens);
+  }, [stream.tokens]);
+
+  useEffect(() => {
     if (module !== "affiliate") return;
     const code = window.location.hash.slice(1);
     if (!code) return;
@@ -71,12 +78,16 @@ export default function ModuleWorkbench({ module, description }: Props) {
     setError("");
     setImageUrl("");
     try {
-      const generated = await generateContent(module, prompt, options);
-      setOutput(generated.result);
-      setDemo(generated.demo);
-      saveHistory({ id: makeId(), module, prompt, result: generated.result, createdAt: new Date().toISOString() });
-      if (module === "image") setImageUrl(await getImageUrl(generated.result, options.aspectRatio));
-      notify(generated.demo ? "Demo output ready." : "Generation complete.");
+      const result = await stream.generate(module, prompt, options);
+      setOutput(result);
+      const hasKey = Boolean(getKeys().groq || getKeys().gemini);
+      const demoOutput = !hasKey || options.provider === "Demo";
+      setDemo(demoOutput);
+      if (result) {
+        saveHistory({ id: makeId(), module, prompt, result, createdAt: new Date().toISOString() });
+        if (module === "image") setImageUrl(await getImageUrl(result, options.aspectRatio));
+        notify(demoOutput ? "Demo output ready." : "Generation complete.");
+      }
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Something went wrong while generating.");
     } finally {
@@ -178,12 +189,14 @@ export default function ModuleWorkbench({ module, description }: Props) {
       setPrompt={setPrompt}
       options={options}
       setOptions={setOptions}
-      output={output}
+      output={stream.tokens || output}
       demo={demo}
-      loading={loading}
-      error={error}
+      loading={stream.isStreaming || loading}
+      error={stream.error || error}
       imageUrl={imageUrl}
       onGenerate={() => void generate()}
+      onCancel={stream.cancel}
+      onRegenerate={() => void generate()}
     >
       {module === "social" && (
         <>

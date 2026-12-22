@@ -23,6 +23,8 @@ type Props = {
   error: string;
   imageUrl?: string;
   onGenerate: () => void;
+  onCancel?: () => void;
+  onRegenerate?: () => void;
   children?: ReactNode;
 };
 
@@ -131,6 +133,7 @@ export default function ToolLayout(props: Props) {
             {props.loading ? <LoaderCircle size={17} className="animate-spin" /> : <Sparkles size={17} />}
             {props.loading ? "Creating…" : "Generate"}
           </button>
+          {props.loading && props.onCancel && <button type="button" onClick={props.onCancel} className="btn-ghost px-4 py-2.5 text-sm">Stop</button>}
           <span className="text-xs text-slate-500">Demo mode is available when AI keys are not configured.</span>
         </div>
       </section>
@@ -144,12 +147,14 @@ export default function ToolLayout(props: Props) {
             </div>
             <div className="flex gap-2">
               <button type="button" onClick={copyOutput} className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-300 hover:bg-white/5">{copied ? <Check size={14} /> : <Clipboard size={14} />}{copied ? "Copied" : props.module === "video" ? "Copy full package" : "Copy"}</button>
+              {props.onRegenerate && <button type="button" onClick={props.onRegenerate} disabled={props.loading} className="btn-ghost px-3 py-2 text-xs">Regenerate</button>}
+              <span className="self-center text-[11px] text-muted">{props.output.trim().split(/\s+/).filter(Boolean).length} tokens</span>
               <button type="button" onClick={downloadOutput} className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-300 hover:bg-white/5"><Download size={14} />Download</button>
               {props.module === "video" && <button type="button" onClick={() => { const srt = props.output.match(/SUBTITLES[^\n]*\n([\s\S]*)/i)?.[1] ?? props.output; downloadFile("subtitles.srt", srt); }} className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-300 hover:bg-white/5"><Download size={14} />SRT</button>}
               {props.module === "code" && <button type="button" disabled={explaining} onClick={() => void explainCode()} className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-300/20 px-3 py-2 text-xs text-cyan-100 disabled:opacity-50"><WandSparkles size={14} />{explaining ? "Explaining…" : "Explain code"}</button>}
             </div>
           </div>
-          {props.module === "code" ? <CodeView code={props.output} /> : <pre className="max-h-[34rem] overflow-auto whitespace-pre-wrap break-words p-5 text-sm leading-7 text-slate-200">{props.output}</pre>}
+          {props.module === "code" ? <CodeView code={props.output} /> : <pre className="max-h-[34rem] overflow-auto whitespace-pre-wrap break-words p-5 text-sm leading-7 text-slate-200">{props.output}{props.loading && <span className="stream-cursor" aria-label="Streaming" />}</pre>}
           {explanation && <div className="border-t border-white/[0.07] bg-cyan-300/[0.025] p-5"><h3 className="mb-2 text-sm font-semibold text-cyan-200">Code explanation</h3><p className="whitespace-pre-wrap text-sm leading-6 text-slate-300">{explanation}</p></div>}
           {props.imageUrl && (
             <div className="border-t border-white/[0.07] p-4 sm:p-5">
