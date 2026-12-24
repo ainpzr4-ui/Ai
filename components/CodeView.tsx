@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-const tokenPattern = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b(?:const|let|var|function|return|export|default|import|from|if|else|class|new|async|await|true|false|null|undefined)\b|\b\d+(?:\.\d+)?\b)/g;
+const tokenPattern = /(#[!].*[^\n]*|\/\/[^\n]*|\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b(?:const|let|var|function|def|class|return|export|default|import|from|if|else|elif|for|while|try|catch|finally|async|await|SELECT|FROM|WHERE|JOIN|INSERT|UPDATE|CREATE|DROP|true|false|None|null|undefined)\b|\b\d+(?:\.\d+)?\b|<\/?[A-Za][A-Za0-9:-]*)/g;
 
 function colorFor(token: string) {
   if (token.startsWith("//") || token.startsWith("/*")) return "text-slate-500";

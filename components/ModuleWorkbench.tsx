@@ -15,6 +15,7 @@ import { base62, downloadFile } from "@/lib/utils";
 import { notify } from "@/components/Toast";
 import { useStream } from "@/hooks/useStream";
 import { getKeys } from "@/lib/keys";
+import { readSocialCopy, readSocialImage } from "@/lib/handoff";
 
 type Props = { module: ModuleId; description: string };
 
@@ -51,6 +52,16 @@ export default function ModuleWorkbench({ module, description }: Props) {
     setQueued(getQueuedPosts());
     setLinks(getAffiliateLinks());
     setProducts(getProducts());
+    if (module === "social") {
+      const copy = readSocialCopy();
+      const image = readSocialImage();
+      if (copy?.caption) setPrompt(copy.caption);
+      if (image?.url) {
+        const caption = image.caption || copy?.caption || image.prompt || "";
+        setPrompt(caption);
+        setQueued(queuePost({ id: makeId(), platform: "Social media", content: `${caption}\n\nImage: ${image.url}`, createdAt: new Date().toISOString() }));
+      }
+    }
     if ("speechSynthesis" in window) {
       const updateVoices = () => setSpeechVoices(window.speechSynthesis.getVoices());
       updateVoices();

@@ -36,14 +36,30 @@ export async function* demoStream(module: ModuleId, prompt: string, options: Gen
 async function demoResult(module: ModuleId, rawPrompt: string, options: GenerateOptions): Promise<string> {
   const subject = rawPrompt.trim() || "your idea";
   switch (module) {
-    case "code":
-      return `// ${subject}\nexport default function App() {\n  return (\n    <main>\n      <h1>${subject.replace(/[<>]/g, "")}</h1>\n      <p>Your project starts here.</p>\n    </main>\n  );\n}`;
-    case "video":
-      return `VIDEO PACKAGE — ${subject}\n\nSCENE BREAKDOWN\n| Time | Visual | Voiceover |\n| 00:00–00:04 | Establishing shot | Every great story starts with a question. |\n| 00:04–00:10 | Close-ups illustrating ${subject} | Today, we make ${subject} simple. |\n| 00:10–00:15 | Clear conclusion | Try one idea today. |\n\nVOICEOVER (${options.language ?? "English"})\nEvery great story starts with a question. Today, we make ${subject} simple and actionable.\n\nSUBTITLES (.SRT)\n1\n00:00:00,000 --> 00:00:04,000\nEvery great story starts with a question.\n\n2\n00:00:04,000 --> 00:00:10,000\nToday, we make ${subject} simple and actionable.`;
+    case "code": {
+      const language = options.language ?? "TypeScript";
+      if (language === "Python") return `# ${subject}\n\ndef main() -> None:\n    print("Hello from ${subject.replace(/["\\]/g, "")}")\n\n\nif __name__ == "__main__":\n    main()\n\nExplain\nThis runnable Python entry point demonstrates the requested idea. Replace the print statement with your implementation.\n\nTests\nassert callable(main)`;
+      if (language === "Bash") return `#!/usr/bin/env bash\nset -euo pipefail\n\nprintf 'Working on: ${subject.replace(/["\\]/g, "")}\\n'\n\nExplain\nThis script provides a safe Bash starting point with strict error handling.\n\nTests\nbash -n ./ainpzr-script.sh`;
+      if (language === "SQL") return `-- ${subject}\nSELECT\n  id,\n  title,\n  created_at\nFROM records\nWHERE status = 'active'\nORDER BY created_at DESC\nLIMIT 20;\n\nExplain\nThis query uses a focused projection and deterministic ordering.\n\nTests\n-- Verify one row per id and the intended active-status filter.`;
+      if (language === "HTML/CSS") return `<!doctype html>\n<html lang="en">\n  <head>\n    <meta charset="utf-8\">\n    <meta name="viewport" content="width=device-width, initial-scale=1">\n    <title>${subject}</title>\n    <style>body{margin:0;font-family:system-ui;background:#f8fafc;color:#0f172a}.hero{min-height:100vh;display:grid;place-items:center;text-align:center;padding:2rem}</style>\n  </head>\n  <body><main class="hero"><section><h1>${subject}</h1><p>A polished starting point for your idea.</p></section></main></body>\n</html>\n\nExplain\nA dependency-free responsive HTML/CSS demo.\n\nTests\nOpen in an iframe, resize to 360px, and verify the hero remains readable.`;
+      return `// ${subject}\nexport default function App() {\n  const title = ${JSON.stringify(subject)};\n\n  return (\n    <main className=\"min-h-screen grid place-items-center bg-slate-950 text-white\">\n      <section className=\"text-center\">\n        <h1 className=\"text-4xl font-bold\">{title}</h1>\n        <p className=\"mt-3 text-slate-300\">A polished ${language} starting point.</p>\n      </section>\n    </main>\n  );\n}\n\nExplain\nThis component presents the requested idea in a responsive full-screen layout.\n\nTests\nRender the component and verify the title appears and the layout remains readable at mobile and desktop widths.`;
+    }
+    case "video": {
+      const duration = Math.max(15, Number(options.duration ?? 15));
+      const seconds = (n: number) => `00:00:${String(n).padStart(2, "0")}`;
+      const safeEnd = Math.min(duration, 15);
+      return `# HOOK OPTIONS\n1. “What if ${subject} could change in 15 seconds?”\n2. “Three truths about ${subject} you probably missed.”\n3. “Stop doing ${subject} the hard way.”\n\n# SCENE TABLE\n| Time | Visual | Voiceover | B-roll keywords |\n| ${seconds(0)}–${seconds(3)} | Fast reveal of the central problem | What if this could be simpler? | curiosity, close-up, reveal |\n| ${seconds(3)}–${seconds(8)} | Three quick proof shots | Today, we turn ${subject} into clear action. | hands, process, detail |\n| ${seconds(8)}–${seconds(safeEnd)} | On-screen summary and strong close | Try it once, remember the result, share what you learned. | result, success, call to action |\n\n# VOICEOVER SCRIPT\nWhat if ${subject} could become simpler? [pause 0.5s] Today, we turn the idea into clear action. [pause 0.5s] Try it once, remember the result, and share what you learned.\n\n# PEXELS KEYWORDS\n${subject}, workflow, close-up, hands, success\n\n# SRT SUBTITLES\n1\n00:00:00,000 --> 00:00:03,000\nWhat if this could be simpler?\n\n2\n00:00:03,000 --> 00:00:08,000\nToday, we turn ${subject} into clear action.\n\n3\n00:00:08,000 --> 00:${duration >= 60 ? "01" : "00"}:${String(Math.min(duration, duration >= 60 ? 15 : safeEnd)).padStart(2, "0")},000\nTry it once, remember the result, and share what you learned.\n\n# THUMBNAIL PROMPT\nBold ${subject} close-up, expressive focal point, high contrast, clean 16:9 composition, readable negative space, premium YouTube thumbnail art\n\n# TITLE, DESCRIPTION, AND HASHTAGS\n## Title\n${subject}: the Simple 15-Second Guide\n\n## Description\nA practical visual guide to ${subject}, designed for fast understanding and immediate action.\n\n## Hashtags\n#${subject.split(/\\s+/)[0].replace(/[^a-zA-Z0-9]/g, "") || "Ideas"} #Shorts #HowTo`;
+    }
     case "image":
-      return `${options.style ?? "Editorial"} ${subject}, ${options.aspectRatio ?? "1:1"} composition, premium art direction, cinematic lighting, refined palette, tactile detail, clean negative space`;
-    case "copy":
-      return `${subject}: A clearer way to move forward\n\nDiscover a thoughtful approach to ${subject}. Start with what matters, make practical choices, and build momentum you can see.\n\n${options.tone ?? "Professional"} tone · ${options.language ?? "English"} · ${options.mode ?? "Blog"}`;
+      return `${options.style ?? "Editorial"} ${subject}, ${options.aspectRatio ?? "1:1"} composition, premium art direction, cinematic lighting, refined palette, tactile detail, clean negative space, negative prompt: ${options.negativePrompt ?? "blurry, distorted, watermark"}`;
+    case "copy": {
+      const mode = options.mode ?? "Blog";
+      if (mode === "SEO Article") return `# ${subject}: a Complete Guide\n\n# KEYWORDS\n${subject}, practical guide, helpful tips\n\n# META\n${subject}: a practical, complete guide for ${options.audience ?? "your audience"}.\n\n## H2 What is ${subject}?\n${subject} starts with a clear understanding of the goal, the audience, and the next practical step.\n\n## H2 Why it matters\nA focused approach helps readers save time, avoid avoidable mistakes, and make confident decisions.\n\n### H3 A simple starting framework\nIdentify the outcome, choose the smallest useful action, and repeat with a clear measure of progress.\n\n## H2 Get started today\nStart with one practical change, document the result, and refine from real feedback.`;
+      if (mode === "Ad") return `# Facebook Ad\n## Headline\nMake ${subject} simpler\n## Primary text\nDiscover a practical, focused way to move forward with ${subject}. Built for ${options.audience ?? "people ready to take action"}.\n## CTA\nLearn more\n\n# Google Ad\n## Headline\n${subject} — A Better Way Forward\n## Description\nClear, practical guidance for ${subject}. Take the next step with confidence.\n## CTA\nGet started`;
+      if (mode === "Email") return `# Subject\nA practical next step for ${subject}\n\n# Preview text\nOne clear idea you can use today.\n\n# Email\nHi there,\n\n${subject} becomes easier when you focus on the smallest useful step. Here is a simple way to begin: choose one priority, remove an unnecessary step, and measure the first result.\n\n[Start now]\n\nBest,\nThe Ainpzr team`;
+      if (mode === "Social Caption") return `# Hook\nThe smarter way to approach ${subject}.\n\n# Caption\nA fresh perspective on ${subject} — focused, practical, and easy to put to work today. Save this for later and share it with someone who could use the reminder.\n\n# CTA\nTry it today.\n\n# Hashtags\n#${subject.split(/\s+/)[0].replace(/[^a-zA-Z0-9]/g, "") || "Ideas"} #CreatorTips #Ainpzr`;
+      return `# ${subject}: A clearer way forward\n\n## H2 Start with what matters\nDiscover a thoughtful approach to ${subject}. Designed to make the next step easier, more focused, and genuinely useful.\n\n## H2 A practical framework\nBuild momentum with practical choices: define the goal, choose the smallest useful action, and improve with each result.\n\n## H2 Take the next step\nTurn ${subject} into progress you can measure today.`;
+    }
     case "social":
       return `TITLE\n${subject} — the simple guide\n\nCAPTION\nA fresh perspective on ${subject} ✨ Save this for later and share it with someone who would find it useful.\n\nHASHTAGS\n      #${subject.split(/\s+/)[0].replace(/[^a-zA-Z0-9]/g, "") || "Ideas"} #CreatorTips #Ainpzr`;
     case "affiliate":
@@ -61,6 +77,10 @@ export async function* streamContent(
   options: GenerateOptions,
   signal?: AbortSignal,
 ): AsyncGenerator<string> {
+  if (options.provider === "Demo") {
+    yield* demoStream(module, prompt, options);
+    return;
+  }
   const groqKey = getKey("groq");
   const geminiKey = getKey("gemini");
   const preferred = options.provider === "Gemini" ? "gemini" : options.provider === "Groq" ? "groq" : "";

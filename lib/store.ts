@@ -24,11 +24,31 @@ export type QueuedPost = {
   createdAt: string;
 };
 
+export type FavoriteItem = {
+  id: string;
+  module: "code" | "image" | "video" | "copy";
+  title: string;
+  content: string;
+  createdAt: string;
+};
+
+export type CodeSnippet = {
+  id: string;
+  title: string;
+  language: string;
+  prompt: string;
+  code: string;
+  favorite: boolean;
+  createdAt: string;
+};
+
 const keys = {
   affiliate: "ainpzr:affiliate-links",
   products: "ainpzr:products",
   queue: "ainpzr:social-queue",
   history: "ainpzr:generation-history",
+  favorites: "ainpzr:favorites",
+  codeSnippets: "ainpzr:code-snippets",
   theme: "ainpzr:theme",
   firstUse: "ainpzr:first-use",
 } as const;
@@ -39,6 +59,8 @@ export type BackupData = {
   products: DigitalProduct[];
   queue: QueuedPost[];
   history: HistoryItem[];
+  favorites: FavoriteItem[];
+  codeSnippets: CodeSnippet[];
 };
 
 function readList<T>(key: string): T[] {
@@ -62,6 +84,8 @@ export const getAffiliateLinks = () => readList<AffiliateLink>(keys.affiliate);
 export const getProducts = () => readList<DigitalProduct>(keys.products);
 export const getQueuedPosts = () => readList<QueuedPost>(keys.queue);
 export const getHistory = () => readList<HistoryItem>(keys.history);
+export const getFavorites = () => readList<FavoriteItem>(keys.favorites);
+export const getCodeSnippets = () => readList<CodeSnippet>(keys.codeSnippets);
 
 export function saveHistory(item: HistoryItem): HistoryItem[] {
   const history = [item, ...getHistory()].slice(0, 20);
@@ -73,6 +97,30 @@ export function removeHistory(id: string): HistoryItem[] {
   const history = getHistory().filter((item) => item.id !== id);
   writeList(keys.history, history);
   return history;
+}
+
+export function saveFavorite(item: FavoriteItem): FavoriteItem[] {
+  const favorites = [item, ...getFavorites().filter((entry) => entry.id !== item.id)].slice(0, 100);
+  writeList(keys.favorites, favorites);
+  return favorites;
+}
+
+export function removeFavorite(id: string): FavoriteItem[] {
+  const favorites = getFavorites().filter((item) => item.id !== id);
+  writeList(keys.favorites, favorites);
+  return favorites;
+}
+
+export function saveCodeSnippet(item: CodeSnippet): CodeSnippet[] {
+  const snippets = [item, ...getCodeSnippets().filter((entry) => entry.id !== item.id)].slice(0, 100);
+  writeList(keys.codeSnippets, snippets);
+  return snippets;
+}
+
+export function removeCodeSnippet(id: string): CodeSnippet[] {
+  const snippets = getCodeSnippets().filter((item) => item.id !== id);
+  writeList(keys.codeSnippets, snippets);
+  return snippets;
 }
 
 export function saveAffiliateLink(link: AffiliateLink) {
@@ -162,6 +210,8 @@ export function exportUserData(): BackupData {
     products: getProducts(),
     queue: getQueuedPosts(),
     history: getHistory(),
+    favorites: getFavorites(),
+    codeSnippets: getCodeSnippets(),
   };
 }
 
@@ -170,6 +220,7 @@ export function importUserData(value: unknown): void {
   const data = value as Partial<BackupData>;
   const lists: Array<[keyof BackupData, string]> = [
     ["affiliate", keys.affiliate], ["products", keys.products], ["queue", keys.queue], ["history", keys.history],
+    ["favorites", keys.favorites], ["codeSnippets", keys.codeSnippets],
   ];
   for (const [field, storageKey] of lists) {
     const list = data[field];
