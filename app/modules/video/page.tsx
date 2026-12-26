@@ -10,6 +10,7 @@ import { handoffImagePrompt, handoffVideoToSocial } from "@/lib/handoff";
 import { parseSrt, toWebVtt } from "@/lib/srt";
 import { saveHistory } from "@/lib/store";
 import type { GenerateOptions } from "@/lib/prompt";
+import { trackEvent } from "@/lib/analytics";
 
 function makeId() {
   return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
@@ -33,6 +34,10 @@ export default function VideoPage() {
   const [error, setError] = useState("");
 
   useEffect(() => {
+    trackEvent("module_open", { module: "video" });
+  }, []);
+
+  useEffect(() => {
     if (stream.tokens) setOutput(stream.tokens);
   }, [stream.tokens]);
 
@@ -48,6 +53,16 @@ export default function VideoPage() {
       saveHistory({ id: makeId(), module: "video", prompt, result, createdAt: new Date().toISOString() });
       notify("Production package ready.");
     } else if (stream.error) setError(stream.error);
+  }
+
+  async function retryGeneration() {
+    setError("");
+    const result = await stream.retry();
+    if (!result) return;
+    setOutput(result);
+    const prompt = `Create a full production package for: ${topic}\nPlatform: ${platform}\nDuration: ${duration} seconds\nLanguage: ${language}\nTone: ${tone}`;
+    saveHistory({ id: makeId(), module: "video", prompt, result, createdAt: new Date().toISOString() });
+    notify("Production package ready.");
   }
 
   const srtMatch = output.match(/(?:SRT SUBTITLES|SUBTITLES)[^\n]*\n([\s\S]*?)(?=\n#{1,6}\s*(?:THUMBNAIL|TITLE|6[.)]|7[.)])|$)/i);
@@ -78,13 +93,13 @@ export default function VideoPage() {
         </div>
         <div className="mt-5 flex flex-wrap gap-3"><button type="button" disabled={stream.isStreaming || !topic.trim()} onClick={() => void generate()} className="btn-primary">{stream.isStreaming ? <LoaderCircle size={17} className="animate-spin" /> : <Sparkles size={17} />}{stream.isStreaming ? "Producing…" : "Generate package"}</button>{stream.isStreaming && <button type="button" onClick={stream.cancel} className="btn-ghost">Stop</button>}</div>
       </section>
-      {(error || stream.error) && <div role="alert" className="mt-4 rounded-xl border border-rose-400/20 bg-rose-400/10 px-4 py-3 text-sm text-rose-200">{error || stream.error}</div>}
+      {(error || stream.error) && <div role="alert" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-400/20 bg-rose-400/10 px-4 py-3 text-sm text-rose-200"><span>{error || stream.error}{stream.retryCountdown ? ` Retry available in ${stream.retryCountdown}s.` : ""}</span><button type="button" disabled={stream.retryCountdown > 0} onClick={() => void retryGeneration()} className="rounded-lg border border-rose-200/20 px-3 py-2 text-xs font-semibold disabled:opacity-50">{stream.retryCountdown ? `Retry in ${stream.retryCountdown}s` : "Retry"}</button></div>}
       {output && (
         <section className="mt-5 space-y-5">
           <TimelinePreview duration={duration} />
           <div className="glass overflow-hidden rounded-2xl">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] px-4 py-3"><h2 className="text-sm font-semibold text-white">Production package</h2><div className="flex flex-wrap gap-2"><button type="button" onClick={copyFull} className="btn-ghost px-3 py-2 text-xs"><Copy size={13} />Copy full package</button><button type="button" onClick={() => downloadFile("ainpzr-video-package.md", fullPackage, "text/markdown;charset=utf-8")} className="btn-ghost px-3 py-2 text-xs"><Download size={13} />MD</button><button type="button" onClick={() => downloadFile("ainpzr-subtitles.srt", srt)} className="btn-ghost px-3 py-2 text-xs">SRT</button><button type="button" onClick={() => downloadFile("ainpzr-subtitles.vtt", toWebVtt(cues), "text/vtt;charset=utf-8")} className="btn-ghost px-3 py-2 text-xs">VTT</button><button type="button" onClick={() => downloadFile("ainpzr-video-script.txt", fullPackage)} className="btn-ghost px-3 py-2 text-xs">TXT</button></div></div>
-            <pre className="max-h-[38rem] overflow-auto whitespace-pre-wrap break-words p-5 text-sm leading-7 text-slate-200">{output}{stream.isStreaming && <span className="stream-cursor" />}</pre>
+            <pre aria-live="polite" aria-atomic="false" className="max-h-[38rem] overflow-auto whitespace-pre-wrap break-words p-5 text-sm leading-7 text-slate-200">{output}{stream.isStreaming && <span className="stream-cursor" />}</pre>
           </div>
           <div className="glass rounded-2xl p-4 sm:p-5">
             <h2 className="text-sm font-semibold text-white">Pexels visual search</h2>

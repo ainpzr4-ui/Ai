@@ -16,6 +16,7 @@ import { notify } from "@/components/Toast";
 import { useStream } from "@/hooks/useStream";
 import { getKeys } from "@/lib/keys";
 import { readSocialCopy, readSocialImage } from "@/lib/handoff";
+import { trackEvent } from "@/lib/analytics";
 
 type Props = { module: ModuleId; description: string };
 
@@ -49,6 +50,7 @@ export default function ModuleWorkbench({ module, description }: Props) {
   const [selectedVoice, setSelectedVoice] = useState("");
 
   useEffect(() => {
+    trackEvent("module_open", { module });
     setQueued(getQueuedPosts());
     setLinks(getAffiliateLinks());
     setProducts(getProducts());
@@ -68,7 +70,7 @@ export default function ModuleWorkbench({ module, description }: Props) {
       window.speechSynthesis.addEventListener("voiceschanged", updateVoices);
       return () => window.speechSynthesis.removeEventListener("voiceschanged", updateVoices);
     }
-  }, []);
+  }, [module]);
 
   useEffect(() => {
     if (stream.tokens) setOutput(stream.tokens);
@@ -105,6 +107,17 @@ export default function ModuleWorkbench({ module, description }: Props) {
       setLoading(false);
     }
   }, [module, options, prompt]);
+
+  async function retryGeneration() {
+    const result = await stream.retry();
+    if (!result) return;
+    setOutput(result);
+    const hasKey = Boolean(getKeys().groq || getKeys().gemini);
+    const demoOutput = !hasKey || options.provider === "Demo";
+    setDemo(demoOutput);
+    saveHistory({ id: makeId(), module, prompt, result, createdAt: new Date().toISOString() });
+    notify(demoOutput ? "Demo output ready." : "Generation complete.");
+  }
 
   function addToQueue() {
     if (!output) return;
@@ -207,6 +220,8 @@ export default function ModuleWorkbench({ module, description }: Props) {
       imageUrl={imageUrl}
       onGenerate={() => void generate()}
       onCancel={stream.cancel}
+      onRetry={() => void retryGeneration()}
+      retryCountdown={stream.retryCountdown}
       onRegenerate={() => void generate()}
     >
       {module === "social" && (

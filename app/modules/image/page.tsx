@@ -9,6 +9,7 @@ import { getKey } from "@/lib/keys";
 import { handoffImageToSocial, readImagePrompt, readSocialImage } from "@/lib/handoff";
 import { saveFavorite, removeFavorite, getFavorites, saveHistory, type FavoriteItem } from "@/lib/store";
 import type { GenerateOptions } from "@/lib/prompt";
+import { trackEvent } from "@/lib/analytics";
 
 const ratios: Record<string, [number, number]> = {
   "1:1": [1024, 1024],
@@ -41,6 +42,7 @@ export default function ImagePage() {
   const [favorites, setFavorites] = useState<FavoriteItem[]>([]);
 
   useEffect(() => {
+    trackEvent("module_open", { module: "image" });
     setFavorites(getFavorites());
     const handoff = readImagePrompt();
     if (handoff) setSubject(handoff);
@@ -83,7 +85,18 @@ export default function ImagePage() {
     setPrompt(finalPrompt);
     const options: GenerateOptions = { language: "English", style, aspectRatio: ratio, seed, negativePrompt: negative, styleStrength: strength, provider };
     const result = await stream.generate("image", `Refine this image brief into one exact Pollinations prompt: ${finalPrompt}`, options);
+    if (!result) return;
     const enhanced = result.trim() ? result.replace(/[\n\r]/g, " ").replace(/^["']|["']$/g, "").slice(0, 1400) : finalPrompt;
+    setPrompt(enhanced);
+    createVariations(enhanced, seed);
+    saveHistory({ id: makeId(), module: "image", prompt: subject, result: enhanced, createdAt: new Date().toISOString() });
+    notify("Four image variations are ready.");
+  }
+
+  async function retryGeneration() {
+    const result = await stream.retry();
+    if (!result) return;
+    const enhanced = result.replace(/[\n\r]/g, " ").replace(/^["']|["']$/g, "").slice(0, 1400);
     setPrompt(enhanced);
     createVariations(enhanced, seed);
     saveHistory({ id: makeId(), module: "image", prompt: subject, result: enhanced, createdAt: new Date().toISOString() });
@@ -132,6 +145,7 @@ export default function ImagePage() {
         </div>
         <div className="mt-5 flex flex-wrap gap-3"><button type="button" disabled={stream.isStreaming || !subject.trim()} onClick={() => void generate()} className="btn-primary">{stream.isStreaming ? <LoaderCircle size={17} className="animate-spin" /> : <Sparkles size={17} />}{stream.isStreaming ? "Designing…" : "Generate 4 variations"}</button>{stream.isStreaming && <button type="button" onClick={stream.cancel} className="btn-ghost">Stop</button>}<button type="button" onClick={() => void searchPexels(subject)} className="btn-ghost">Search Pexels references</button></div>
       </section>
+      {stream.error && <div role="alert" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-400/20 bg-rose-400/10 px-4 py-3 text-sm text-rose-200"><span>{stream.error}{stream.retryCountdown ? ` Retry available in ${stream.retryCountdown}s.` : ""}</span><button type="button" disabled={stream.retryCountdown > 0} onClick={() => void retryGeneration()} className="rounded-lg border border-rose-200/20 px-3 py-2 text-xs font-semibold disabled:opacity-50">{stream.retryCountdown ? `Retry in ${stream.retryCountdown}s` : "Retry"}</button></div>}
       {photos.length > 0 && <section className="glass mt-5 rounded-2xl p-4"><h2 className="text-sm font-semibold text-white">Pexels inspiration</h2><div className="mt-3 flex gap-3 overflow-x-auto">{photos.map((photo) => <a key={photo.id} href={photo.src.original} target="_blank" rel="noreferrer" className="shrink-0 overflow-hidden rounded-xl border border-white/10"><img src={photo.src.medium} alt={photo.alt ?? "Pexels reference"} className="h-32 w-44 object-cover" /></a>)}</div></section>}
       {prompt && <div className="mt-5 rounded-xl border border-cyan-300/10 bg-cyan-300/[0.04] px-4 py-3"><p className="text-xs font-semibold uppercase tracking-wider text-cyan-300">Prompt preview</p><p className="mt-2 text-sm leading-6 text-slate-300">{prompt}</p></div>}
       {items.length > 0 && <section className="mt-5"><ImageGrid items={items} prompt={prompt} onFavorite={favorite} onRegenerate={regenerate} onUseInSocial={useInSocial} /></section>}

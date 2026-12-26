@@ -5,6 +5,13 @@ export type StreamMessage = {
   content: string;
 };
 
+export class ProviderError extends Error {
+  constructor(message: string, readonly status: number, readonly retryAfter: string | null) {
+    super(message);
+    this.name = "ProviderError";
+  }
+}
+
 export function abortError(): Error {
   return new DOMException("The generation was cancelled.", "AbortError");
 }
@@ -23,7 +30,7 @@ export async function* streamGroq(
   });
   if (!response.ok) {
     const detail = await response.text().catch(() => "");
-    throw new Error(`Groq request failed (${response.status})${detail ? `: ${detail.slice(0, 180)}` : "."}`);
+    throw new ProviderError(`The AI provider could not complete this request (${response.status}).${detail ? ` ${detail.slice(0, 180)}` : ""}`, response.status, response.headers.get("retry-after"));
   }
   if (!response.body) throw new Error("Groq returned no streaming response.");
 

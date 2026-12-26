@@ -24,6 +24,8 @@ type Props = {
   imageUrl?: string;
   onGenerate: () => void;
   onCancel?: () => void;
+  onRetry?: () => void;
+  retryCountdown?: number;
   onRegenerate?: () => void;
   children?: ReactNode;
 };
@@ -137,7 +139,7 @@ export default function ToolLayout(props: Props) {
           <span className="text-xs text-slate-500">Demo mode is available when AI keys are not configured.</span>
         </div>
       </section>
-      {props.error && <div role="alert" className="mt-4 rounded-xl border border-rose-400/20 bg-rose-400/10 px-4 py-3 text-sm text-rose-200">{props.error}</div>}
+      {props.error && <div role="alert" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-400/20 bg-rose-400/10 px-4 py-3 text-sm text-rose-200"><span>{props.error}{props.retryCountdown ? ` Retry available in ${props.retryCountdown}s.` : ""}</span>{props.onRetry && <button type="button" disabled={(props.retryCountdown ?? 0) > 0} onClick={props.onRetry} className="rounded-lg border border-rose-200/20 px-3 py-2 text-xs font-semibold disabled:opacity-50">{props.retryCountdown ? `Retry in ${props.retryCountdown}s` : "Retry"}</button>}</div>}
       {props.output && (
         <section className="glass mt-5 overflow-hidden rounded-2xl">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] px-4 py-3 sm:px-5">
@@ -154,7 +156,7 @@ export default function ToolLayout(props: Props) {
               {props.module === "code" && <button type="button" disabled={explaining} onClick={() => void explainCode()} className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-300/20 px-3 py-2 text-xs text-cyan-100 disabled:opacity-50"><WandSparkles size={14} />{explaining ? "Explaining…" : "Explain code"}</button>}
             </div>
           </div>
-          {props.module === "code" ? <CodeView code={props.output} /> : <pre className="max-h-[34rem] overflow-auto whitespace-pre-wrap break-words p-5 text-sm leading-7 text-slate-200">{props.output}{props.loading && <span className="stream-cursor" aria-label="Streaming" />}</pre>}
+          {props.module === "code" ? <CodeView code={props.output} /> : <pre aria-live="polite" aria-atomic="false" className="max-h-[34rem] overflow-auto whitespace-pre-wrap break-words p-5 text-sm leading-7 text-slate-200">{props.output}{props.loading && <span className="stream-cursor" aria-label="Streaming" />}</pre>}
           {explanation && <div className="border-t border-white/[0.07] bg-cyan-300/[0.025] p-5"><h3 className="mb-2 text-sm font-semibold text-cyan-200">Code explanation</h3><p className="whitespace-pre-wrap text-sm leading-6 text-slate-300">{explanation}</p></div>}
           {props.imageUrl && (
             <div className="border-t border-white/[0.07] p-4 sm:p-5">

@@ -110,7 +110,7 @@ export const getFavorites = () => readList<FavoriteItem>(keys.favorites);
 export const getCodeSnippets = () => readList<CodeSnippet>(keys.codeSnippets);
 
 export function saveHistory(item: HistoryItem): HistoryItem[] {
-  const history = [item, ...getHistory()].slice(0, 20);
+  const history = [item, ...getHistory()].slice(0, 50);
   writeList(keys.history, history);
   return history;
 }
@@ -223,9 +223,11 @@ export function resetWorkspace(): void {
   if (typeof window === "undefined") return;
   const theme = window.localStorage.getItem(keys.theme);
   const firstUse = window.localStorage.getItem(keys.firstUse);
+  const onboardingDone = window.localStorage.getItem("ainpzr:onboarding:v1");
   window.localStorage.clear();
   if (theme) window.localStorage.setItem(keys.theme, theme);
   if (firstUse) window.localStorage.setItem(keys.firstUse, firstUse);
+  if (onboardingDone === "true") window.localStorage.setItem("ainpzr:onboarding:v1", onboardingDone);
 }
 
 export function getFirstUseDate(): string {

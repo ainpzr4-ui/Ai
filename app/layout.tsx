@@ -6,6 +6,9 @@ import Footer from "@/components/Footer";
 import AuroraBackground from "@/components/AuroraBackground";
 import Onboarding from "@/components/Onboarding";
 import ErrorBoundary from "@/components/ErrorBoundary";
+import OfflineBanner from "@/components/OfflineBanner";
+import InstallPrompt from "@/components/InstallPrompt";
+import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import "./globals.css";
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "/Ai";
@@ -44,6 +47,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
         <AuroraBackground />
         <ErrorBoundary>
           <Navbar />
+          <OfflineBanner />
           <div className="relative z-10 mx-auto flex min-h-[calc(100vh-4rem)] max-w-[1440px]">
             <Sidebar />
             <main id="main-content" className="min-w-0 flex-1 px-4 py-8 pb-24 sm:px-6 lg:px-10 lg:py-10 lg:pb-10">
@@ -53,7 +57,9 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
           </div>
           <Onboarding />
         </ErrorBoundary>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "SoftwareApplication", name: "Ainpzr", applicationCategory: "BusinessApplication", operatingSystem: "Web", description: "A browser-first AI creative workspace for code, video, design, copy, social, store, affiliate, and voice.", offers: { "@type": "Offer", price: "0", priceCurrency: "USD" } }) }} />
+        <InstallPrompt />
+        <ServiceWorkerRegister />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "SoftwareApplication", name: "Ainpzr™", applicationCategory: "BusinessApplication", operatingSystem: "Web", description: "A browser-first AI creative workspace for code, video, design, copy, social, store, affiliate, and voice.", offers: { "@type": "Offer", price: "0", priceCurrency: "USD" } }) }} />
       </body>
     </html>
   );

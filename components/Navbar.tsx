@@ -9,6 +9,7 @@ import ThemeToggle from "@/components/ThemeToggle";
 import CommandPalette from "@/components/CommandPalette";
 import HistoryPanel from "@/components/HistoryPanel";
 import ToastHost from "@/components/Toast";
+import ShortcutsModal from "@/components/ShortcutsModal";
 import { getKeys } from "@/lib/keys";
 import { getFirstUseDate } from "@/lib/store";
 import { useHotkeys } from "@/hooks/useHotkeys";
@@ -23,7 +24,6 @@ export default function Navbar() {
   useEffect(() => {
     setHasKey(Boolean(getKeys().groq || getKeys().gemini));
     getFirstUseDate();
-    if ("serviceWorker" in navigator) void navigator.serviceWorker.register(`${process.env.NEXT_PUBLIC_BASE_PATH ?? "/Ai"}/sw.js`).catch(() => undefined);
     const updateKeys = () => setHasKey(Boolean(getKeys().groq || getKeys().gemini));
     window.addEventListener("ainpzr:keys-updated", updateKeys);
     const handleShortcut = (event: KeyboardEvent) => {
@@ -52,11 +52,7 @@ export default function Navbar() {
       {menuOpen && <Sidebar mobile onNavigate={() => setMenuOpen(false)} />}
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
       <HistoryPanel open={historyOpen} onClose={() => setHistoryOpen(false)} />
-      {shortcutsOpen && (
-        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="shortcuts-heading" onMouseDown={(event)=>{if(event.target===event.currentTarget)setShortcutsOpen(false);}}>
-          <section className="glass w-full max-w-md rounded-2xl p-6"><h2 id="shortcuts-heading" className="text-xl font-semibold text-text">Keyboard shortcuts</h2><div className="mt-4 grid gap-2 text-sm">{[["Command palette","Ctrl / ⌘ + K"],["Code module","G then C"],["Video module","G then V"],["Close","Esc"]].map(([name,key])=><div key={name} className="flex items-center justify-between rounded-lg border border-[var(--border)] px-3 py-2"><span className="text-muted">{name}</span><kbd className="rounded border border-[var(--border)] px-2 py-1 text-xs text-text">{key}</kbd></div>)}</div><button type="button" onClick={()=>setShortcutsOpen(false)} className="btn-primary mt-5 w-full">Close</button></section>
-        </div>
-      )}
+      <ShortcutsModal open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
       <ToastHost />
     </>
   );

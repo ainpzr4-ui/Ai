@@ -9,6 +9,7 @@ import { downloadFile } from "@/lib/utils";
 import { clearKeys, getKeys, setKey, type ProviderKey } from "@/lib/keys";
 import { groqCompletion } from "@/lib/groq";
 import { geminiCompletion } from "@/lib/gemini";
+import { trackEvent } from "@/lib/analytics";
 
 export default function SettingsPage() {
   const [values, setValues] = useState<Record<ProviderKey,string>>({ groq:"", gemini:"", pexels:"" });
@@ -24,6 +25,7 @@ export default function SettingsPage() {
   async function test(provider: ProviderKey) {
     if (!values[provider].trim()) { notify("Enter a key before testing.", "error"); return; }
     setKey(provider, values[provider]);
+    trackEvent("key_saved", { provider });
     setTesting(provider);
     try {
       if (provider === "groq") await groqCompletion("Reply with OK.", "Test");
@@ -38,6 +40,7 @@ export default function SettingsPage() {
   }
   function saveKeys() {
     (["groq","gemini","pexels"] as ProviderKey[]).forEach((provider) => setKey(provider, values[provider]));
+    trackEvent("key_saved");
     notify("API keys saved on this device.");
     window.dispatchEvent(new Event("ainpzr:keys-updated"));
   }
@@ -45,6 +48,7 @@ export default function SettingsPage() {
     if (!file) return;
     try {
       importUserData(JSON.parse(await file.text()) as unknown);
+      trackEvent("backup_import");
       notify("Workspace backup imported.");
     } catch (reason) {
       notify(reason instanceof Error ? reason.message : "Could not import that backup.", "error");
@@ -80,16 +84,21 @@ export default function SettingsPage() {
         <h2 className="font-semibold text-text">Backup & restore</h2>
         <p className="mt-2 text-sm text-muted">Export local content, generation history, saved links, products, and drafts as JSON. Provider keys are intentionally excluded.</p>
         <div className="mt-4 flex flex-wrap gap-2">
-          <button type="button" onClick={() => downloadFile("ainpzr-backup.json", JSON.stringify(exportUserData(), null, 2), "application/json")} className="btn-ghost"><Download size={15} />Export JSON</button>
+          <button type="button" onClick={() => { trackEvent("backup_export"); downloadFile("ainpzr-backup.json", JSON.stringify(exportUserData(), null, 2), "application/json"); }} className="btn-ghost"><Download size={15} />Export JSON</button>
           <button type="button" onClick={() => fileRef.current?.click()} className="btn-ghost"><Upload size={15} />Import JSON</button>
           <button type="button" onClick={() => { resetWorkspace(); notify("Workspace reset. Provider keys and local content cleared."); window.location.reload(); }} className="btn-ghost text-rose-400"><RotateCcw size={15}/>Reset workspace</button>
           <input ref={fileRef} type="file" accept=".json,application/json" className="hidden" onChange={(event) => void importBackup(event.target.files?.[0])} />
         </div>
       </section>
       <section className="glass mt-4 rounded-2xl p-5">
+        <h2 className="font-semibold text-text">Onboarding tour</h2>
+        <p className="mt-2 text-sm text-muted">Take the quick tour again to revisit the workspace basics.</p>
+        <button type="button" onClick={() => { window.dispatchEvent(new Event("ainpzr:onboarding-replay")); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="btn-ghost mt-4">Replay tour</button>
+      </section>
+      <section className="glass mt-4 rounded-2xl p-5">
         <h2 className="font-semibold text-text">Keyboard shortcuts</h2>
         <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
-          {[["Command palette","Ctrl / ⌘ + K"],["Code module","G then C"],["Video module","G then V"],["Shortcuts","?"],["Close dialog","Esc"]].map(([name,key]) => <div key={name} className="flex items-center justify-between rounded-lg border border-[var(--border)] px-3 py-2"><dt className="text-muted">{name}</dt><dd><kbd className="rounded border border-[var(--border)] px-2 py-1 text-xs text-text">{key}</kbd></dd></div>)}
+          {[["Code","G then C"],["Video","G then V"],["Image","G then I"],["Copywriter","G then W"],["Social","G then S"],["Affiliate","G then A"],["Store","G then P"],["Voice","G then M"],["Command palette","Ctrl / ⌘ + K"],["Toggle theme","T"],["Shortcuts","?"],["Close dialog","Esc"]].map(([name,key]) => <div key={name} className="flex items-center justify-between rounded-lg border border-[var(--border)] px-3 py-2"><dt className="text-muted">{name}</dt><dd><kbd className="rounded border border-[var(--border)] px-2 py-1 text-xs text-text">{key}</kbd></dd></div>)}
         </dl>
       </section>
       <section className="glass mt-4 rounded-2xl p-5">

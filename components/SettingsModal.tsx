@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check, Eye, EyeOff, KeyRound, Trash2, X } from "lucide-react";
 import { getKeys, setKey, clearKeys, type ProviderKey } from "@/lib/keys";
 import { geminiCompletion } from "@/lib/gemini";
 import { groqCompletion } from "@/lib/groq";
 import { notify } from "@/components/Toast";
+import { useFocusTrap } from "@/hooks/useFocusTrap";
 
 const providers: Array<{ key: ProviderKey; label: string; hint: string }> = [
   { key: "groq", label: "Groq API key", hint: "console.groq.com · powers text generation" },
@@ -17,6 +18,8 @@ export default function SettingsModal({ open, onClose }: { open: boolean; onClos
   const [values, setValues] = useState<Record<ProviderKey, string>>({ groq: "", gemini: "", pexels: "" });
   const [visible, setVisible] = useState<Partial<Record<ProviderKey, boolean>>>({});
   const [testing, setTesting] = useState<ProviderKey | null>(null);
+  const dialogRef = useRef<HTMLElement>(null);
+  useFocusTrap(open, dialogRef);
   useEffect(() => {
     if (open) setValues({ groq: getKeys().groq ?? "", gemini: getKeys().gemini ?? "", pexels: getKeys().pexels ?? "" });
   }, [open]);
@@ -54,7 +57,7 @@ export default function SettingsModal({ open, onClose }: { open: boolean; onClos
   }
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-      <section role="dialog" aria-modal="true" aria-labelledby="settings-heading" className="glass w-full max-w-xl rounded-2xl p-5 shadow-2xl sm:p-7">
+      <section ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="settings-heading" tabIndex={-1} className="glass w-full max-w-xl rounded-2xl p-5 shadow-2xl sm:p-7">
         <div className="flex items-start justify-between gap-4">
           <div><p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-cyan-300"><KeyRound size={14} /> Private settings</p><h2 id="settings-heading" className="mt-2 text-xl font-semibold text-white">Bring your own API keys</h2></div>
           <button type="button" aria-label="Close settings" onClick={onClose} className="rounded-lg p-2 text-slate-400 hover:bg-white/5"><X size={18} /></button>

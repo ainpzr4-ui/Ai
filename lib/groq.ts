@@ -110,12 +110,14 @@ export async function* streamContent(
   }
 
   if (groqKey) {
+    let lastError: unknown;
     for (let attempt = 0; attempt < 3; attempt += 1) {
       try {
         const model = attempt === 0 ? "llama-3.3-70b-versatile" : "llama-3.1-8b-instant";
         yield* streamGroq(groqKey, [{ role: "system", content: system }, { role: "user", content: prompt }], model, signal);
         return;
       } catch (error) {
+        lastError = error;
         if (signal?.aborted) throw error;
         const message = error instanceof Error ? error.message : "";
         const retryable = /\((429|5\d\d)\)/.test(message);
@@ -123,6 +125,7 @@ export async function* streamContent(
         await new Promise((resolve) => window.setTimeout(resolve, 400 * (2 ** attempt)));
       }
     }
+    if (!geminiKey && lastError) throw lastError;
   }
 
   if (geminiKey) {

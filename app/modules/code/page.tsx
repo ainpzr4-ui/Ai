@@ -9,6 +9,7 @@ import { useStream } from "@/hooks/useStream";
 import { copyText, downloadFile } from "@/lib/utils";
 import { getCodeSnippets, removeCodeSnippet, saveCodeSnippet, saveHistory, type CodeSnippet } from "@/lib/store";
 import type { GenerateOptions } from "@/lib/prompt";
+import { trackEvent } from "@/lib/analytics";
 
 const languages = ["JavaScript", "TypeScript", "Python", "HTML/CSS", "React", "Next.js", "SQL", "Bash"];
 type Tab = "Code" | "Preview" | "Explain" | "Tests";
@@ -51,6 +52,7 @@ export default function CodePage() {
   const [snippetSearch, setSnippetSearch] = useState("");
 
   useEffect(() => {
+    trackEvent("module_open", { module: "code" });
     setSnippets(getCodeSnippets());
     const shared = new URLSearchParams(window.location.search).get("prompt");
     if (shared) {
@@ -72,6 +74,15 @@ export default function CodePage() {
     } else if (stream.error) {
       setError(stream.error);
     }
+  }
+
+  async function retryGeneration() {
+    setError("");
+    const result = await stream.retry();
+    if (!result) return;
+    setOutput(result);
+    saveHistory({ id: makeId(), module: "code", prompt, result, createdAt: new Date().toISOString() });
+    notify("Code generation complete.");
   }
 
   async function quickAction(action: "Refactor" | "Optimize" | "Add Comments" | "Fix Bugs") {
@@ -121,7 +132,7 @@ export default function CodePage() {
           <button type="button" onClick={() => void share()} disabled={!prompt.trim()} className="btn-ghost"><Link2 size={15} />Share prompt</button>
         </div>
       </section>
-      {(error || stream.error) && <div role="alert" className="mt-4 rounded-xl border border-rose-400/20 bg-rose-400/10 px-4 py-3 text-sm text-rose-200">{error || stream.error}</div>}
+      {(error || stream.error) && <div role="alert" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-400/20 bg-rose-400/10 px-4 py-3 text-sm text-rose-200"><span>{error || stream.error}{stream.retryCountdown ? ` Retry available in ${stream.retryCountdown}s.` : ""}</span><button type="button" disabled={stream.retryCountdown > 0} onClick={() => void retryGeneration()} className="rounded-lg border border-rose-200/20 px-3 py-2 text-xs font-semibold disabled:opacity-50">{stream.retryCountdown ? `Retry in ${stream.retryCountdown}s` : "Retry"}</button></div>}
       {output && (
         <section className="glass mt-5 overflow-hidden rounded-2xl">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] px-4 py-3">
