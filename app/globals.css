@@ -9,6 +9,8 @@
   --border: rgba(255,255,255,.06);
   --text: #f8fafc;
   --muted: #94a3b8;
+  --foreground: #f8fafc;
+  --muted-foreground: #94a3b8;
   --aurora: #7c3aed;
   --font-inter: "Inter", "Segoe UI", Arial, sans-serif;
   --font-space: "Space Grotesk", "Segoe UI", Arial, sans-serif;
@@ -37,7 +39,9 @@ html[data-theme="light"] {
   --surface: #ffffff;
   --border: rgba(15,23,42,.10);
   --text: #0f172a;
-  --muted: #64748b;
+  --muted: #475569;
+  --foreground: #0f172a;
+  --muted-foreground: #475569;
   background: var(--bg);
 }
 
@@ -45,6 +49,28 @@ html[data-theme="light"] body {
   color: var(--text);
   background: var(--bg);
 }
+
+html[data-theme="light"] .text-white:not(.btn-primary) { color: var(--foreground); }
+html[data-theme="light"] .text-slate-200,
+html[data-theme="light"] .text-slate-300,
+html[data-theme="light"] .text-slate-400,
+html[data-theme="light"] .text-slate-500,
+html[data-theme="light"] .text-slate-600 { color: var(--muted-foreground); }
+html[data-theme="light"] .text-cyan-100,
+html[data-theme="light"] .text-cyan-200,
+html[data-theme="light"] .text-cyan-300,
+html[data-theme="light"] .text-teal-300 { color: #0e7490; }
+html[data-theme="light"] .text-violet-300,
+html[data-theme="light"] .text-pink-300,
+html[data-theme="light"] .text-amber-200,
+html[data-theme="light"] .text-amber-300 { color: #6d28d9; }
+html[data-theme="light"] .text-sky-300,
+html[data-theme="light"] .text-blue-300 { color: #1d4ed8; }
+html[data-theme="light"] .text-green-300,
+html[data-theme="light"] .text-emerald-300 { color: #15803d; }
+html[data-theme="light"] .text-yellow-300,
+html[data-theme="light"] .text-orange-300 { color: #a16207; }
+html[data-theme="light"] .text-rose-300 { color: #be123c; }
 
 button, input, textarea, select { font: inherit; }
 button, a { -webkit-tap-highlight-color: transparent; }

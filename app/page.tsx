@@ -24,10 +24,10 @@ export default function HomePage() {
           <p className="mt-5 max-w-2xl text-sm leading-7 text-muted sm:text-base">AI creative workspace — code, video, design, copy, social, store, voice.</p>
           <div className="mt-7 flex flex-wrap gap-3"><Link href="/modules/code" className="btn-primary">Open Workspace <ArrowUpRight size={16} /></Link><Link href="/settings" className="btn-ghost">Settings</Link></div>
         </div>
-        <div className="relative mt-8 flex flex-wrap gap-2 text-xs text-slate-400 sm:absolute sm:bottom-8 sm:right-8 sm:mt-0">
-          <span className="rounded-full border border-white/10 bg-black/10 px-3 py-1.5">8 creative tools</span>
-          <span className="rounded-full border border-white/10 bg-black/10 px-3 py-1.5">Local-first workspace</span>
-          <span className="rounded-full border border-white/10 bg-black/10 px-3 py-1.5">Bring your own keys</span>
+        <div className="relative mt-8 flex flex-wrap gap-2 text-xs text-muted-foreground sm:absolute sm:bottom-8 sm:right-8 sm:mt-0">
+          <span className="rounded-full border border-[var(--border)] bg-black/[0.04] px-3 py-1.5">8 creative tools</span>
+          <span className="rounded-full border border-[var(--border)] bg-black/[0.04] px-3 py-1.5">Local-first workspace</span>
+          <span className="rounded-full border border-[var(--border)] bg-black/[0.04] px-3 py-1.5">Bring your own keys</span>
         </div>
       </section>
       <div className="grid grid-cols-2 gap-3 py-6 sm:grid-cols-4">

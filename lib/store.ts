@@ -5,6 +5,11 @@ export type AffiliateLink = {
   shortCode: string;
   clicks: number;
   createdAt: string;
+  source?: string;
+  medium?: string;
+  campaign?: string;
+  tags?: string[];
+  active?: boolean;
 };
 
 export type DigitalProduct = {
@@ -15,13 +20,30 @@ export type DigitalProduct = {
   type?: string;
   checkoutUrl?: string;
   createdAt: string;
+  currency?: "INR" | "USD";
+  coverPrompt?: string;
+  coverImage?: string;
+  tags?: string[];
 };
 
+export type QueueStatus = "Draft" | "Ready" | "Posted";
 export type QueuedPost = {
   id: string;
   platform: string;
   content: string;
   createdAt: string;
+  status?: QueueStatus;
+  title?: string;
+  description?: string;
+  tags?: string[];
+  thumbnailPrompt?: string;
+  chapters?: string;
+  mediaUrl?: string;
+  day?: string;
+  hook?: string;
+  caption?: string;
+  hashtags?: string[];
+  reelScript?: string;
 };
 
 export type FavoriteItem = {
@@ -124,7 +146,13 @@ export function removeCodeSnippet(id: string): CodeSnippet[] {
 }
 
 export function saveAffiliateLink(link: AffiliateLink) {
-  const links = [link, ...getAffiliateLinks()];
+  const links = [link, ...getAffiliateLinks().filter((entry) => entry.id !== link.id)];
+  writeList(keys.affiliate, links);
+  return links;
+}
+
+export function updateAffiliateLink(link: AffiliateLink) {
+  const links = getAffiliateLinks().map((entry) => entry.id === link.id ? link : entry);
   writeList(keys.affiliate, links);
   return links;
 }
@@ -142,7 +170,7 @@ export function deleteAffiliateLink(id: string) {
 }
 
 export function saveProduct(product: DigitalProduct) {
-  const products = [product, ...getProducts()];
+  const products = [product, ...getProducts().filter((entry) => entry.id !== product.id)];
   writeList(keys.products, products);
   return products;
 }
@@ -154,7 +182,13 @@ export function deleteProduct(id: string) {
 }
 
 export function queuePost(post: QueuedPost) {
-  const posts = [post, ...getQueuedPosts()];
+  const posts = [post, ...getQueuedPosts().filter((entry) => entry.id !== post.id)];
+  writeList(keys.queue, posts);
+  return posts;
+}
+
+export function updateQueuedPost(post: QueuedPost) {
+  const posts = getQueuedPosts().map((entry) => entry.id === post.id ? post : entry);
   writeList(keys.queue, posts);
   return posts;
 }

@@ -33,7 +33,7 @@ const optionFields: Partial<Record<ModuleId, { key: keyof GenerateOptions; label
   video: [{ key: "language", label: "Language", values: ["English", "Hindi", "Hinglish"] }, { key: "tone", label: "Video style", values: ["Cinematic", "Educational", "Energetic", "Documentary"] }],
   copy: [{ key: "mode", label: "Writing mode", values: ["Blog", "Ad", "Email", "SEO Article", "Social Caption"] }, { key: "language", label: "Language", values: ["English", "Hindi", "Hinglish"] }, { key: "tone", label: "Tone", values: ["Professional", "Casual", "Funny", "Persuasive"] }, { key: "wordCount", label: "Approximate length", values: ["100", "250", "500", "1000"] }],
   image: [{ key: "style", label: "Style preset", values: ["Logo", "Thumbnail", "Mockup", "Social Post"] }, { key: "aspectRatio", label: "Aspect ratio", values: ["1:1", "16:9", "9:16", "4:5"] }],
-  social: [{ key: "platform", label: "Platform", values: ["YouTube", "Facebook", "Instagram"] }, { key: "tone", label: "Tone", values: ["Friendly", "Professional", "Playful", "Inspirational"] }],
+  social: [{ key: "platform", label: "Platform", values: ["YouTube", "Instagram", "Facebook", "X", "LinkedIn"] }, { key: "tone", label: "Tone", values: ["Friendly", "Professional", "Playful", "Inspirational"] }],
   affiliate: [{ key: "tone", label: "Campaign tone", values: ["Helpful", "Trustworthy", "Persuasive"] }],
   store: [{ key: "language", label: "Language", values: ["English", "Hindi", "Hinglish"] }],
   voice: [{ key: "language", label: "Language", values: ["English", "Hindi", "Hinglish"] }, { key: "tone", label: "Voice style", values: ["Warm", "Energetic", "Calm", "Conversational"] }],
@@ -90,7 +90,7 @@ export default function ToolLayout(props: Props) {
     <div className="mx-auto max-w-5xl">
       <div className="mb-7">
         <p className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-cyan-300"><Sparkles size={14} /> Ainpzr studio</p>
-        <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">{props.title}</h1>
+        <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">{props.title}</h1>
         <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-400 sm:text-base">{props.description}</p>
       </div>
       <section className="glass rounded-2xl p-4 shadow-glow sm:p-6">
